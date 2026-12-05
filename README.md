@@ -1,109 +1,120 @@
 # PyFlow – Distributed Task Queue and Workflow Engine
 
-PyFlow is a Python-based distributed task queue for executing background jobs using Redis, PostgreSQL, and distributed workers.
+PyFlow is a Python-based distributed task queue and workflow engine designed to execute background jobs asynchronously using Redis, PostgreSQL, and multiple concurrent workers.
 
-## Features
+It demonstrates task scheduling, distributed execution, retry handling, task monitoring, persistence, and reliable event publishing using the transactional outbox pattern.
 
-- Python task registration and decorators
-- Redis-based task queue
-- Background worker execution
-- Automatic retries
-- Concurrent workers
-- Task status, result, and error tracking
-- Worker heartbeat monitoring
-- Worker crash recovery
-- FastAPI integration
-- PostgreSQL task persistence
-- Database transactions and rollback
-- Transactional outbox pattern
-- Outbox dispatcher
-- Redis Lua-based duplicate task prevention
+## Key Features
+
+- **Task Registry:** Register Python functions as executable background tasks.
+- **Redis Task Queue:** Queue tasks for asynchronous execution.
+- **Concurrent Workers:** Execute multiple tasks using worker processes.
+- **Automatic Retries:** Retry failed tasks according to configured retry rules.
+- **Task Tracking:** Track task status, results, and errors.
+- **Worker Heartbeats:** Monitor worker activity and support crash recovery.
+- **FastAPI Integration:** Expose task-management functionality through an API.
+- **PostgreSQL Persistence:** Store task information persistently.
+- **Database Transactions:** Support transaction commit and rollback.
+- **Transactional Outbox:** Store task events in PostgreSQL before publishing them to Redis.
+- **Duplicate Prevention:** Use Redis Lua scripting to prevent duplicate task enqueueing.
 
 ## Technology Stack
-- Python
-- Redis
-- PostgreSQL- FastAPI- Docker
-- Pytest
+
+| Technology | Purpose                            |
+| ---------- | ---------------------------------- |
+| Python     | Core implementation                |
+| Redis      | Task queue and task-state tracking |
+| PostgreSQL | Persistent storage                 |
+| FastAPI    | REST API                           |
+| Docker     | Database and Redis containers      |
+| Pytest     | Automated testing                  |
 
 ## Architecture
 
-1. Application registers tasks.
-2. Task submission creates a PostgreSQL task record and outbox event.
-3. Outbox dispatcher publishes pending events to Redis.
-4. Workers retrieve and execute jobs.
-5. Results and statuses are tracked in Redis and PostgreSQL.
-
-## Installation
-
-```powershell
-python -m venv venv
-.\\venv\\scripts\\Activate.ps1
+```text
+          Client Application
+                  |
+                  v
+             FastAPI
+                  |
+                  v
+          Task Submission
+                  |
+                  v
+             PostgreSQL
+          /              \
+         v                v
+    Task Record       Outbox Event
+                          |
+                          v
+                  Outbox Dispatcher
+                          |
+                          v
+                      Redis Queue
+                          |
+                          v
+                   Worker Processes
+                          |
+                          v
+                   Task Execution
+                          |
+                          v
+               Status / Result Storage
 ```
-
-Install dependencies:
-
-```powershell
-pip install -r requirements.txt
-```
-
-## Configuration
-
-Create a `.env` file in the project root:
-
-```env
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-POSTGRES_DB=pyflo_db
-POSTGRES_USER=pyflow
-POSTGRES_PASSWORD=your_password
-b``
-
-Never upload `.env` to GitHub.
-
-## Database Setup
-
-```powershell
-python -m pyflow.database.schema
-```
-
-## Run Tests
-
-```powershell
-pytest -v
-```
-
-## Reliability
-
-PyFlow uses a transactional outbox to coordinate PostgreSQL task submissions and Redis publishing. Redis Lua scripting helps prevent duplicate task IDs from being enqueued.
-
-The execution model supports retries and recovery and should be treated as at-least-once execution, not exactly-once execution.
-
-## Testing Status
-
-The existing automated test suite contains 34 tests, which passed in the development environment.
-
-## Future Improvements
-
-- Task scheduling
-- Workflow orcestration
-- Enhanced monitoring dashboard
-- Multi-dispatcher coordination
-- Production deployment improvements
 
 ## Project Structure
 
-`	ext
+```text
 pyflow-task-engine/
-+-- dashboard/
-+-- examples/
-+-- pyflow/
-|   +-- api/
-|   +-- core/
-|   +-- database/
-|   +-- queue/
-|   +-- worker/
-+-- tests/
-+-- .gitignore
-+-- README.md
-+-- requirements.txt
-`
+|
+|-- pyflow/
+|   |-- api/
+|   |-- core/
+|   |-- database/
+|   |-- queue/
+|   |-- retry/
+|   |-- scheduler/
+|   |-- worker/
+|
+|-- tests/
+|-- examples/
+|-- .gitignore
+|-- README.md
+|-- requirements.txt
+```
+
+## Testing
+
+Run the automated test suite:
+
+```bash
+pytest -v
+```
+
+The project has passed **34 automated tests** in the development environment.
+
+## Reliability Model
+
+PyFlow uses a transactional outbox pattern to coordinate PostgreSQL task submission and Redis queue publishing.
+
+The system is designed around **at-least-once task execution semantics**. Tasks should therefore be designed to be idempotent where possible.
+
+## Future Enhancements
+
+- Distributed scheduling
+- Improved worker monitoring dashboard
+- Task prioritization
+- Workflow dependencies
+- Production deployment and scaling
+
+## Author
+
+**Nandini Madavi**
+
+Electronics and Telecommunication Engineering
+
+GitHub: [nandinimadavi2504-stack](https://github.com/nandinimadavi2504-stack)
+
+---
+
+_PyFlow – Building reliable distributed background task execution with Python._
