@@ -31,36 +31,26 @@ It demonstrates task scheduling, distributed execution, retry handling, task mon
 
 ## Architecture
 
-```text
-        Client Application
-                |
-                v
-             FastAPI
-                |
-                v
-         Task Submission
-                |
-                v
-           PostgreSQL
-          /          \
-         v            v
-   Task Record    Outbox Event
-                       |
-                       v
-               Outbox Dispatcher
-                       |
-                       v
-                  Redis Queue
-                       |
-                       v
-                Worker Processes
-                       |
-                       v
-                 Task Execution
-                       |
-                       v
-             Status / Result Storage
-```
+````mermaid
+flowchart TB
+    A["Client Application"] --> B["FastAPI"]
+    B --> C["Task Submission"]
+
+    C --> D[("PostgreSQL Database")]
+    D --> E["Task Records"]
+    D --> F["Transactional Outbox"]
+
+    F --> G["Outbox Dispatcher"]
+    G --> H[("Redis Task Queue")]
+    H --> I["Worker Processes"]
+    I --> J["Task Execution"]
+
+    J --> K[("Redis Status & Results")]
+    J --> L[("PostgreSQL Persistence")]
+
+    K --> M["Task Status / Result API"]
+    L --> M
+    M --> A
 
 ## Project Structure
 
@@ -82,7 +72,7 @@ pyflow-task-engine/
 ├── .gitignore
 ├── README.md
 └── requirements.txt
-```
+````
 
 ## Screenshots
 
