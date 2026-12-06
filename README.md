@@ -31,48 +31,52 @@ It demonstrates task scheduling, distributed execution, retry handling, task mon
 
 ## Architecture
 
-````mermaid
+```mermaid
 flowchart TB
-    A["Client Application"] --> B["FastAPI"]
-    B --> C["Task Submission"]
+    subgraph CLIENT["Client Layer"]
+        C["Client Application"]
+    end
 
-    C --> D[("PostgreSQL Database")]
-    D --> E["Task Records"]
-    D --> F["Transactional Outbox"]
+    subgraph API["API Layer"]
+        A["FastAPI"]
+        S["Task Submission"]
+        C --> A --> S
+    end
 
-    F --> G["Outbox Dispatcher"]
-    G --> H[("Redis Task Queue")]
-    H --> I["Worker Processes"]
-    I --> J["Task Execution"]
+    subgraph DB["Persistence Layer"]
+        P[("PostgreSQL")]
+        T["Task Records"]
+        O["Transactional Outbox"]
+        P --- T
+        P --- O
+    end
 
-    J --> K[("Redis Status & Results")]
-    J --> L[("PostgreSQL Persistence")]
+    subgraph QUEUE["Message Queue Layer"]
+        D["Outbox Dispatcher"]
+        R[("Redis Task Queue")]
+        O --> D --> R
+    end
 
-    K --> M["Task Status / Result API"]
-    L --> M
-    M --> A
+    subgraph EXEC["Execution Layer"]
+        W["Worker Processes"]
+        X["Task Execution"]
+        R --> W --> X
+    end
+
+    subgraph RESULTS["Result Layer"]
+        RS[("Redis Status & Results")]
+        PS[("PostgreSQL Task Updates")]
+        X --> RS
+        X --> PS
+    end
+
+    S --> P
+    RS --> A
+    PS --> A
+    A --> C
+```
 
 ## Project Structure
-
-```text
-pyflow-task-engine/
-│
-├── pyflow/
-│   ├── api/
-│   ├── core/
-│   ├── database/
-│   ├── queue/
-│   ├── retry/
-│   ├── scheduler/
-│   └── worker/
-│
-├── tests/
-├── examples/
-├── screenshots/
-├── .gitignore
-├── README.md
-└── requirements.txt
-````
 
 ## Screenshots
 
