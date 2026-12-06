@@ -32,56 +32,91 @@ It demonstrates task scheduling, distributed execution, retry handling, task mon
 ## Architecture
 
 ```text
-          Client Application
-                  |
-                  v
+        Client Application
+                |
+                v
              FastAPI
-                  |
-                  v
-          Task Submission
-                  |
-                  v
-             PostgreSQL
-          /              \
-         v                v
-    Task Record       Outbox Event
-                          |
-                          v
-                  Outbox Dispatcher
-                          |
-                          v
-                      Redis Queue
-                          |
-                          v
-                   Worker Processes
-                          |
-                          v
-                   Task Execution
-                          |
-                          v
-               Status / Result Storage
+                |
+                v
+         Task Submission
+                |
+                v
+           PostgreSQL
+          /          \
+         v            v
+   Task Record    Outbox Event
+                       |
+                       v
+               Outbox Dispatcher
+                       |
+                       v
+                  Redis Queue
+                       |
+                       v
+                Worker Processes
+                       |
+                       v
+                 Task Execution
+                       |
+                       v
+             Status / Result Storage
 ```
 
 ## Project Structure
 
 ```text
 pyflow-task-engine/
-|
-|-- pyflow/
-|   |-- api/
-|   |-- core/
-|   |-- database/
-|   |-- queue/
-|   |-- retry/
-|   |-- scheduler/
-|   |-- worker/
-|
-|-- tests/
-|-- examples/
-|-- .gitignore
-|-- README.md
-|-- requirements.txt
+│
+├── pyflow/
+│   ├── api/
+│   ├── core/
+│   ├── database/
+│   ├── queue/
+│   ├── retry/
+│   ├── scheduler/
+│   └── worker/
+│
+├── tests/
+├── examples/
+├── screenshots/
+├── .gitignore
+├── README.md
+└── requirements.txt
 ```
+
+## Screenshots
+
+### API Documentation
+
+![PyFlow API Documentation](screenshots/pyflow-api.png)
+
+### API Health Check
+
+![API Health](screenshots/pyflow-health-api.png)
+
+### Registered Tasks
+
+![Registered Tasks](screenshots/pyflow-registered-tasks.png)
+
+### Task Submission
+
+![Task Submission](screenshots/pyflow-task-submission.png)
+
+### Task Status
+
+![Task Status](screenshots/pyflow-task-status.png)
+
+### Worker Execution
+
+![Worker Execution](screenshots/pyflow-worker-execution.png)
+
+### Automated Tests
+
+![PyFlow Tests](screenshots/pyflow-tests.png)
+
+### Final End-to-End Result
+
+![Successful Task Result](screenshots/pyflow-final-task-result.png)
 
 ## Testing
 
@@ -109,7 +144,7 @@ The system is designed around **at-least-once task execution semantics**. Tasks 
 
 ## Author
 
-**Nandini Madavi**
+### Nandini Madavi
 
 Electronics and Telecommunication Engineering
 
